@@ -1,0 +1,557 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bulk Messaging Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .tab-btn.active { background-color: #3b82f6; color: white; }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen">
+    <div class="container mx-auto px-4 py-8 max-w-6xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-3xl font-bold text-gray-800">Bulk Messaging Dashboard</h1>
+            <p class="text-gray-600 mt-2">Send emails and WhatsApp messages to your contacts</p>
+        </div>
+
+        <!-- Main Tabs -->
+        <div class="bg-white rounded-lg shadow-lg overflow-hidden">
+            <!-- Tab Navigation -->
+            <div class="flex border-b">
+                <button onclick="showTab('config')" class="tab-btn active flex-1 py-4 px-6 text-center font-medium hover:bg-gray-50 transition">
+                    Settings
+                </button>
+                <button onclick="showTab('email')" class="tab-btn flex-1 py-4 px-6 text-center font-medium hover:bg-gray-50 transition">
+                    Send Email
+                </button>
+                <button onclick="showTab('whatsapp')" class="tab-btn flex-1 py-4 px-6 text-center font-medium hover:bg-gray-50 transition">
+                    Send WhatsApp
+                </button>
+                <button onclick="showTab('history')" class="tab-btn flex-1 py-4 px-6 text-center font-medium hover:bg-gray-50 transition">
+                    History
+                </button>
+            </div>
+
+            <!-- Tab Contents -->
+            <div class="p-6">
+                <!-- Configuration Tab -->
+                <div id="tab-config" class="tab-content active">
+                    <div class="grid md:grid-cols-2 gap-6">
+                        <!-- Email Configuration -->
+                        <div class="bg-gray-50 p-6 rounded-lg">
+                            <h3 class="text-xl font-semibold mb-4 flex items-center">
+                                <span class="mr-2">📧</span> Email Configuration (SendGrid)
+                            </h3>
+                            <form id="email-config-form" class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">SendGrid API Key</label>
+                                    <input type="password" id="sendgrid_api_key"
+                                        class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                        placeholder="SG.xxxx...">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Sender Email</label>
+                                    <input type="email" id="sender_email"
+                                        class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                        placeholder="your@domain.com">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Sender Name</label>
+                                    <input type="text" id="sender_name"
+                                        class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500"
+                                        placeholder="Your Course Name">
+                                </div>
+                                <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition">
+                                    Save Email Settings
+                                </button>
+                            </form>
+                            <div id="email-config-status" class="mt-3 text-sm"></div>
+                        </div>
+
+                        <!-- WhatsApp Configuration -->
+                        <div class="bg-gray-50 p-6 rounded-lg">
+                            <h3 class="text-xl font-semibold mb-4 flex items-center">
+                                <span class="mr-2">💬</span> WhatsApp Configuration (mywhats.cloud)
+                            </h3>
+                            <form id="whatsapp-config-form" class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">API URL</label>
+                                    <input type="url" id="whatsapp_api_url"
+                                        class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                                        placeholder="https://api.mywhats.cloud/v1">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">API Key</label>
+                                    <input type="password" id="whatsapp_api_key"
+                                        class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                                        placeholder="Your API key">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Instance ID</label>
+                                    <input type="text" id="whatsapp_instance_id"
+                                        class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-green-500"
+                                        placeholder="instance_123">
+                                </div>
+                                <button type="submit" class="w-full bg-green-600 text-white py-2 rounded-lg hover:bg-green-700 transition">
+                                    Save WhatsApp Settings
+                                </button>
+                            </form>
+                            <div id="whatsapp-config-status" class="mt-3 text-sm"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Email Tab -->
+                <div id="tab-email" class="tab-content">
+                    <div class="space-y-6">
+                        <!-- Recipients Input -->
+                        <div class="bg-gray-50 p-6 rounded-lg">
+                            <h3 class="text-lg font-semibold mb-4">Recipients</h3>
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Upload Excel/CSV</label>
+                                    <input type="file" id="email-file-upload" accept=".xlsx,.xls,.csv"
+                                        class="w-full px-4 py-2 border rounded-lg bg-white">
+                                    <p class="text-xs text-gray-500 mt-1">Columns: email, name, phone</p>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Or paste recipients (one per line)</label>
+                                    <textarea id="email-text-input" rows="4"
+                                        class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                                        placeholder="email@example.com, John Doe&#10;another@email.com, Jane Smith"></textarea>
+                                </div>
+                            </div>
+                            <button onclick="parseEmailRecipients()" class="mt-4 bg-gray-600 text-white px-6 py-2 rounded-lg hover:bg-gray-700">
+                                Parse Recipients
+                            </button>
+                            <div id="email-recipients-count" class="mt-2 text-sm text-gray-600"></div>
+                        </div>
+
+                        <!-- Email Compose -->
+                        <div class="bg-gray-50 p-6 rounded-lg">
+                            <h3 class="text-lg font-semibold mb-4">Compose Email</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Subject</label>
+                                    <input type="text" id="email-subject"
+                                        class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                                        placeholder="New Course Available: {{name}}">
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Message Body</label>
+                                    <textarea id="email-body" rows="8"
+                                        class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500"
+                                        placeholder="Hi {{name}},&#10;&#10;We're excited to announce our new course...&#10;&#10;Best regards"></textarea>
+                                    <p class="text-xs text-gray-500 mt-1">Use {{name}} or {name} for personalization</p>
+                                </div>
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="email-is-html" class="mr-2">
+                                    <label for="email-is-html" class="text-sm text-gray-700">Send as HTML</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Send Button -->
+                        <button onclick="sendBulkEmail()" id="send-email-btn"
+                            class="w-full bg-blue-600 text-white py-3 rounded-lg hover:bg-blue-700 transition font-semibold text-lg">
+                            Send Emails
+                        </button>
+                        <div id="email-results" class="mt-4"></div>
+                    </div>
+                </div>
+
+                <!-- WhatsApp Tab -->
+                <div id="tab-whatsapp" class="tab-content">
+                    <div class="space-y-6">
+                        <!-- Recipients Input -->
+                        <div class="bg-gray-50 p-6 rounded-lg">
+                            <h3 class="text-lg font-semibold mb-4">Recipients</h3>
+                            <div class="grid md:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Upload Excel/CSV</label>
+                                    <input type="file" id="whatsapp-file-upload" accept=".xlsx,.xls,.csv"
+                                        class="w-full px-4 py-2 border rounded-lg bg-white">
+                                    <p class="text-xs text-gray-500 mt-1">Columns: phone, name</p>
+                                </div>
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-2">Or paste recipients (one per line)</label>
+                                    <textarea id="whatsapp-text-input" rows="4"
+                                        class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500"
+                                        placeholder="+1234567890, John Doe&#10;+0987654321, Jane Smith"></textarea>
+                                </div>
+                            </div>
+                            <button onclick="parseWhatsAppRecipients()" class="mt-4 bg-gray-600 text-white px-6 py-2 rounded-lg hover:bg-gray-700">
+                                Parse Recipients
+                            </button>
+                            <div id="whatsapp-recipients-count" class="mt-2 text-sm text-gray-600"></div>
+                        </div>
+
+                        <!-- WhatsApp Compose -->
+                        <div class="bg-gray-50 p-6 rounded-lg">
+                            <h3 class="text-lg font-semibold mb-4">Compose Message</h3>
+                            <div class="space-y-4">
+                                <div>
+                                    <label class="block text-sm font-medium text-gray-700 mb-1">Message</label>
+                                    <textarea id="whatsapp-message" rows="6"
+                                        class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-green-500"
+                                        placeholder="Hi {{name}}! 👋&#10;&#10;We just launched a new course that you might love...&#10;&#10;Check it out: https://yourcourse.com"></textarea>
+                                    <p class="text-xs text-gray-500 mt-1">Use {{name}} or {name} for personalization</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Action Buttons -->
+                        <div class="grid md:grid-cols-2 gap-4">
+                            <button onclick="sendBulkWhatsApp()" id="send-whatsapp-btn"
+                                class="bg-green-600 text-white py-3 rounded-lg hover:bg-green-700 transition font-semibold">
+                                Send via API
+                            </button>
+                            <button onclick="exportWhatsAppCSV()"
+                                class="bg-yellow-500 text-white py-3 rounded-lg hover:bg-yellow-600 transition font-semibold">
+                                Export CSV for Manual Upload
+                            </button>
+                        </div>
+                        <div id="whatsapp-results" class="mt-4"></div>
+                    </div>
+                </div>
+
+                <!-- History Tab -->
+                <div id="tab-history" class="tab-content">
+                    <div id="history-container">
+                        <div class="text-center text-gray-500 py-8">Loading history...</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="text-center mt-8 text-gray-500 text-sm">
+            Bulk Messaging Dashboard v1.0
+        </div>
+    </div>
+
+    <script>
+        // State
+        let emailRecipients = [];
+        let whatsappRecipients = [];
+
+        // Tab switching
+        function showTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
+            document.getElementById('tab-' + tabName).classList.add('active');
+            event.target.classList.add('active');
+
+            if (tabName === 'history') {
+                loadHistory();
+            }
+        }
+
+        // Email config form
+        document.getElementById('email-config-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                sendgrid_api_key: document.getElementById('sendgrid_api_key').value,
+                sender_email: document.getElementById('sender_email').value,
+                sender_name: document.getElementById('sender_name').value
+            };
+
+            try {
+                const res = await fetch('/api/config/email', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+                document.getElementById('email-config-status').innerHTML =
+                    '<span class="text-green-600">✓ Email settings saved!</span>';
+            } catch (err) {
+                document.getElementById('email-config-status').innerHTML =
+                    '<span class="text-red-600">✗ Error: ' + err.message + '</span>';
+            }
+        });
+
+        // WhatsApp config form
+        document.getElementById('whatsapp-config-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const data = {
+                api_url: document.getElementById('whatsapp_api_url').value,
+                api_key: document.getElementById('whatsapp_api_key').value,
+                instance_id: document.getElementById('whatsapp_instance_id').value
+            };
+
+            try {
+                const res = await fetch('/api/config/whatsapp', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+                document.getElementById('whatsapp-config-status').innerHTML =
+                    '<span class="text-green-600">✓ WhatsApp settings saved!</span>';
+            } catch (err) {
+                document.getElementById('whatsapp-config-status').innerHTML =
+                    '<span class="text-red-600">✗ Error: ' + err.message + '</span>';
+            }
+        });
+
+        // Parse email recipients
+        async function parseEmailRecipients() {
+            const fileInput = document.getElementById('email-file-upload');
+            const textInput = document.getElementById('email-text-input').value;
+
+            const formData = new FormData();
+            if (fileInput.files[0]) {
+                formData.append('file', fileInput.files[0]);
+            }
+            if (textInput) {
+                formData.append('text_data', textInput);
+            }
+
+            try {
+                const res = await fetch('/api/parse-recipients', {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await res.json();
+                emailRecipients = result.recipients;
+                document.getElementById('email-recipients-count').innerHTML =
+                    `<span class="text-green-600">✓ Found ${result.count} recipients</span>`;
+            } catch (err) {
+                document.getElementById('email-recipients-count').innerHTML =
+                    `<span class="text-red-600">✗ Error: ${err.message}</span>`;
+            }
+        }
+
+        // Parse WhatsApp recipients
+        async function parseWhatsAppRecipients() {
+            const fileInput = document.getElementById('whatsapp-file-upload');
+            const textInput = document.getElementById('whatsapp-text-input').value;
+
+            const formData = new FormData();
+            if (fileInput.files[0]) {
+                formData.append('file', fileInput.files[0]);
+            }
+            if (textInput) {
+                formData.append('text_data', textInput);
+            }
+
+            try {
+                const res = await fetch('/api/parse-recipients', {
+                    method: 'POST',
+                    body: formData
+                });
+                const result = await res.json();
+                whatsappRecipients = result.recipients;
+                document.getElementById('whatsapp-recipients-count').innerHTML =
+                    `<span class="text-green-600">✓ Found ${result.count} recipients with phone numbers</span>`;
+            } catch (err) {
+                document.getElementById('whatsapp-recipients-count').innerHTML =
+                    `<span class="text-red-600">✗ Error: ${err.message}</span>`;
+            }
+        }
+
+        // Send bulk email
+        async function sendBulkEmail() {
+            if (emailRecipients.length === 0) {
+                alert('Please parse recipients first!');
+                return;
+            }
+
+            const btn = document.getElementById('send-email-btn');
+            btn.disabled = true;
+            btn.textContent = 'Sending...';
+
+            const data = {
+                subject: document.getElementById('email-subject').value,
+                body: document.getElementById('email-body').value,
+                is_html: document.getElementById('email-is-html').checked,
+                recipients: emailRecipients
+            };
+
+            try {
+                const res = await fetch('/api/send/email', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+
+                let html = `<div class="p-4 rounded-lg ${result.failed === 0 ? 'bg-green-100' : 'bg-yellow-100'}">`;
+                html += `<p class="font-semibold">Results:</p>`;
+                html += `<p>✓ Sent: ${result.success}</p>`;
+                html += `<p>✗ Failed: ${result.failed}</p>`;
+                if (result.errors && result.errors.length > 0) {
+                    html += `<details class="mt-2"><summary class="cursor-pointer">Show errors</summary>`;
+                    html += `<ul class="text-sm mt-2">`;
+                    result.errors.forEach(e => {
+                        html += `<li>${e.email}: ${e.error}</li>`;
+                    });
+                    html += `</ul></details>`;
+                }
+                html += `</div>`;
+
+                document.getElementById('email-results').innerHTML = html;
+            } catch (err) {
+                document.getElementById('email-results').innerHTML =
+                    `<div class="p-4 bg-red-100 rounded-lg">Error: ${err.message}</div>`;
+            }
+
+            btn.disabled = false;
+            btn.textContent = 'Send Emails';
+        }
+
+        // Send bulk WhatsApp
+        async function sendBulkWhatsApp() {
+            if (whatsappRecipients.length === 0) {
+                alert('Please parse recipients first!');
+                return;
+            }
+
+            const btn = document.getElementById('send-whatsapp-btn');
+            btn.disabled = true;
+            btn.textContent = 'Sending...';
+
+            const data = {
+                message: document.getElementById('whatsapp-message').value,
+                recipients: whatsappRecipients
+            };
+
+            try {
+                const res = await fetch('/api/send/whatsapp', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                const result = await res.json();
+
+                let html = `<div class="p-4 rounded-lg ${result.failed === 0 ? 'bg-green-100' : 'bg-yellow-100'}">`;
+                html += `<p class="font-semibold">Results:</p>`;
+                html += `<p>✓ Sent: ${result.success}</p>`;
+                html += `<p>✗ Failed: ${result.failed}</p>`;
+                if (result.errors && result.errors.length > 0) {
+                    html += `<details class="mt-2"><summary class="cursor-pointer">Show errors</summary>`;
+                    html += `<ul class="text-sm mt-2">`;
+                    result.errors.forEach(e => {
+                        html += `<li>${e.phone}: ${e.error}</li>`;
+                    });
+                    html += `</ul></details>`;
+                }
+                html += `</div>`;
+
+                document.getElementById('whatsapp-results').innerHTML = html;
+            } catch (err) {
+                document.getElementById('whatsapp-results').innerHTML =
+                    `<div class="p-4 bg-red-100 rounded-lg">Error: ${err.message}</div>`;
+            }
+
+            btn.disabled = false;
+            btn.textContent = 'Send via API';
+        }
+
+        // Export WhatsApp CSV
+        async function exportWhatsAppCSV() {
+            if (whatsappRecipients.length === 0) {
+                alert('Please parse recipients first!');
+                return;
+            }
+
+            try {
+                const res = await fetch('/api/export/whatsapp-csv', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(whatsappRecipients)
+                });
+                const result = await res.json();
+
+                // Download the CSV
+                const blob = new Blob([result.csv_content], {type: 'text/csv'});
+                const url = window.URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = result.filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                window.URL.revokeObjectURL(url);
+
+                document.getElementById('whatsapp-results').innerHTML =
+                    `<div class="p-4 bg-green-100 rounded-lg">✓ CSV downloaded! Upload it to mywhats.cloud</div>`;
+            } catch (err) {
+                document.getElementById('whatsapp-results').innerHTML =
+                    `<div class="p-4 bg-red-100 rounded-lg">Error: ${err.message}</div>`;
+            }
+        }
+
+        // Load history
+        async function loadHistory() {
+            try {
+                const res = await fetch('/api/history');
+                const result = await res.json();
+
+                if (result.history.length === 0) {
+                    document.getElementById('history-container').innerHTML =
+                        '<div class="text-center text-gray-500 py-8">No messages sent yet</div>';
+                    return;
+                }
+
+                let html = '<div class="space-y-4">';
+                result.history.reverse().forEach(item => {
+                    const isEmail = item.type === 'email';
+                    html += `
+                        <div class="p-4 border rounded-lg ${isEmail ? 'border-blue-200 bg-blue-50' : 'border-green-200 bg-green-50'}">
+                            <div class="flex justify-between items-start">
+                                <div>
+                                    <span class="font-semibold">${isEmail ? '📧 Email' : '💬 WhatsApp'}</span>
+                                    <span class="text-sm text-gray-500 ml-2">${new Date(item.timestamp).toLocaleString()}</span>
+                                </div>
+                                <div class="text-sm">
+                                    <span class="text-green-600">✓ ${item.success}</span>
+                                    ${item.failed > 0 ? `<span class="text-red-600 ml-2">✗ ${item.failed}</span>` : ''}
+                                </div>
+                            </div>
+                            <p class="text-sm text-gray-600 mt-2">
+                                ${isEmail ? `Subject: ${item.subject}` : item.message_preview}
+                            </p>
+                            <p class="text-xs text-gray-500 mt-1">Total recipients: ${item.total}</p>
+                        </div>
+                    `;
+                });
+                html += '</div>';
+
+                document.getElementById('history-container').innerHTML = html;
+            } catch (err) {
+                document.getElementById('history-container').innerHTML =
+                    `<div class="text-center text-red-500 py-8">Error loading history: ${err.message}</div>`;
+            }
+        }
+
+        // Load initial config status
+        async function loadConfig() {
+            try {
+                const res = await fetch('/api/config');
+                const config = await res.json();
+
+                if (config.email.configured) {
+                    document.getElementById('email-config-status').innerHTML =
+                        `<span class="text-green-600">✓ Configured (${config.email.sender_email})</span>`;
+                }
+                if (config.whatsapp.configured) {
+                    document.getElementById('whatsapp-config-status').innerHTML =
+                        `<span class="text-green-600">✓ Configured (${config.whatsapp.api_url})</span>`;
+                }
+            } catch (err) {
+                console.error('Error loading config:', err);
+            }
+        }
+
+        // Initialize
+        loadConfig();
+    </script>
+</body>
+</html>
